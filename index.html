@@ -1,3 +1,83 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Task Manager</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
-<body><main><header><h1>Task Manager</h1><p>Student ID: <span id="student-id">74149</span></p><a id="contribution-link" href="contribution.html">Team Contribution</a></header><section><h2>Manage your tasks</h2><form id="task-form"><label for="task-title">Title</label><input id="task-title" required><label for="task-description">Description</label><textarea id="task-description"></textarea><div class="actions"><button id="task-submit" type="submit">Add Task</button><button id="cancel-edit" type="button" hidden>Cancel</button></div></form><p id="status-message" role="status" aria-live="polite"></p></section><section><h2>Tasks</h2><div id="task-list"></div></section></main></body></html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advanced Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+<main>
+
+    <header>
+        <h1>Advanced Task Manager</h1>
+        <p>Student ID: <span id="student-id">74149</span></p>
+        <a href="statistics.html">Statistics</a>
+        <a id="contribution-link" href="contribution.html">Team Contribution</a>
+    </header>
+
+    <section>
+        <h2>Manage Categories</h2>
+
+        <form id="category-form">
+            <label for="category-name">Category Name</label>
+            <input id="category-name" required>
+            <button type="submit">Add Category</button>
+        </form>
+
+        <div id="category-list"></div>
+    </section>
+
+    <section>
+        <h2>Manage Your Tasks</h2>
+
+        <form id="task-form">
+
+            <label for="task-title">Title</label>
+            <input id="task-title" required>
+
+            <label for="task-description">Description</label>
+            <textarea id="task-description"></textarea>
+
+            <label for="task-category">Category</label>
+            <select id="task-category" required>
+                <option value="">Select a category</option>
+            </select>
+
+            <div class="actions">
+                <button id="task-submit" type="submit">Add Task</button>
+                <button id="cancel-edit" type="button" hidden>Cancel</button>
+            </div>
+
+        </form>
+
+        <p id="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+        <h2>Filter Tasks</h2>
+
+        <label for="filter-category">Filter by Category</label>
+        <select id="filter-category">
+            <option value="">All Categories</option>
+        </select>
+
+        <label for="filter-status">Filter by Status</label>
+        <select id="filter-status">
+            <option value="">All Tasks</option>
+            <option value="true">Completed</option>
+            <option value="false">Incomplete</option>
+        </select>
+
+    </section>
+
+    <section>
+        <h2>Tasks</h2>
+        <div id="task-list"></div>
+    </section>
+
+</main>
+</body>
+</html>
