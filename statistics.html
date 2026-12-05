@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task Statistics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<main>
+
+    <header>
+        <h1>Task Statistics</h1>
+        <p>Implemented by Student ID: 73841</p>
+        <a href="index.html">Back to Task Manager</a>
+    </header>
+
+    <section>
+        <h2>Task Overview</h2>
+
+        <p>Total Tasks: <strong id="total">0</strong></p>
+        <p>Completed Tasks: <strong id="completed">0</strong></p>
+        <p>Incomplete Tasks: <strong id="incomplete">0</strong></p>
+        <p>Completion Rate: <strong id="percentage">0%</strong></p>
+
+        <button id="refresh">Refresh Statistics</button>
+        <p id="status-message" role="status"></p>
+    </section>
+
+    <section>
+        <h2>Tasks by Category</h2>
+        <div id="category-stats"></div>
+    </section>
+
+</main>
+
+<script>
+    async function loadStatistics() {
+        const status = document.getElementById('status-message');
+        const refresh = document.getElementById('refresh');
+
+        refresh.disabled = true;
+        status.textContent = 'Loading statistics...';
+        status.classList.remove('error');
+
+        try {
+            const configResponse = await fetch('config.json');
+
+            if (!configResponse.ok) {
+                throw new Error('Configuration could not be loaded.');
+            }
+
+            const config = await configResponse.json();
+
+            const headers = {
+                apikey: config.supabasePublishableKey
+            };
+
+            const [taskResponse, categoryResponse] = await Promise.all([
+                fetch(
+                    `${config.supabaseUrl}/rest/v1/tasks?select=*`,
+                    { headers }
+                ),
+                fetch(
+                    `${config.supabaseUrl}/rest/v1/categories?select=*`,
+                    { headers }
+                )
+            ]);
+
+            if (!taskResponse.ok || !categoryResponse.ok) {
+                throw new Error('Database request failed.');
+            }
+
+            const tasks = await taskResponse.json();
+            const categories = await categoryResponse.json();
+
+            const total = tasks.length;
+
+            const completed = tasks.filter(
+                task => task.completed === true
+            ).length;
+
+            const incomplete = total - completed;
+
+            const percentage = total > 0
+                ? ((completed / total) * 100).toFixed(1)
+                : 0;
+
+            document.getElementById('total').textContent = total;
+            document.getElementById('completed').textContent = completed;
+            document.getElementById('incomplete').textContent = incomplete;
+
+            document.getElementById('percentage').textContent =
+                percentage + '%';
+
+            const categoryStats =
+                document.getElementById('category-stats');
+
+            categoryStats.replaceChildren();
+
+            for (const category of categories) {
+                const count = tasks.filter(
+                    task => task.category_id === category.id
+                ).length;
+
+                const item = document.createElement('p');
+
+                item.textContent =
+                    `${category.name}: ${count} task(s)`;
+
+                categoryStats.appendChild(item);
+            }
+
+            status.textContent = 'Statistics updated successfully.';
+
+        } catch (error) {
+            status.textContent = error.message;
+            status.classList.add('error');
+        } finally {
+            refresh.disabled = false;
+        }
+    }
+
+    document.getElementById('refresh')
+        .addEventListener('click', loadStatistics);
+
+    loadStatistics();
+</script>
+
+</body>
+</html>
